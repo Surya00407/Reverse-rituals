@@ -5,6 +5,7 @@ const User = require('../models/User');
 const razorpay = require('../config/razorpay');
 const crypto = require('crypto');
 const { isIndependenceDayOfferActive } = require('../utils/offerUtils');
+const { getEstimatedDeliveryDate } = require('../utils/deliveryHelper');
 
 console.log('=== ORDER CONTROLLER LOADED ===');
 
@@ -153,22 +154,11 @@ const addOrderItems = async (req, res) => {
     }
 
     const now = new Date();
-    const hours = now.getHours();
-    let estimatedDelivery;
+    const estimatedDelivery = getEstimatedDeliveryDate(now);
 
     const randomHex = crypto.randomBytes(4).toString('hex').toUpperCase();
     const tempOrderId = `TEMP-${randomHex}`;
-    console.log('Assigned temporary unpaid order ID:', tempOrderId);
-
-    if (hours === 0) {
-      const nextDay = new Date(now);
-      nextDay.setDate(nextDay.getDate() + 1);
-      nextDay.setHours(0, 0, 0, 0);
-      estimatedDelivery = new Date(nextDay);
-      estimatedDelivery.setDate(estimatedDelivery.getDate() + 5);
-    } else {
-      estimatedDelivery = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
-    }
+    console.log('Assigned temporary unpaid order ID:', tempOrderId, 'estimatedDelivery:', estimatedDelivery);
 
     const order = new Order({
       orderId: tempOrderId,

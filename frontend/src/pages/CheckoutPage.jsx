@@ -4,13 +4,14 @@ import { motion } from 'framer-motion';
 import {
   CreditCard, MapPin, Phone, User, ArrowRight, ShieldCheck,
   CheckCircle2, ArrowLeft,
-  Package, Truck, Lock, Edit3, AlertCircle, Loader2
+  Package, Truck, Lock, Edit3, AlertCircle, Loader2, Calendar
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { siteImage } from '../utils/siteImages';
+import { formatEstimatedDelivery } from '../utils/deliveryHelper';
 
 const CheckoutPage = () => {
   const { cartItems, cartTotal, clearCart } = useCart();
@@ -193,6 +194,7 @@ const CheckoutPage = () => {
 
   const shippingCharge = getShippingCharge(formData.state);
   const finalTotal = cartTotal + shippingCharge;
+  const expectedDeliveryDateStr = formatEstimatedDelivery();
 
   useEffect(() => {
     const fetchStates = async () => {
@@ -634,6 +636,27 @@ const CheckoutPage = () => {
                     </span>
                   </div>
 
+                  <div className="flex justify-between items-center text-[#064e3b]/80 pt-1">
+                    <span className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                      <Calendar size={14} className="text-[#c5a059]" /> Expected Delivery
+                    </span>
+                    <span className="font-black text-xs md:text-sm text-[#064e3b]">
+                      {expectedDeliveryDateStr}
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#064e3b]/5 border border-[#064e3b]/10 flex items-start gap-2.5">
+                    <Truck size={15} className="text-[#c5a059] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[11px] font-bold text-[#064e3b]">
+                        Estimated Delivery by <span className="text-[#c5a059] font-black">{expectedDeliveryDateStr}</span>
+                      </p>
+                      <p className="text-[9px] text-[#064e3b]/60 mt-0.5">
+                        Keep an eye on your phone, as your order may arrive sooner.
+                      </p>
+                    </div>
+                  </div>
+
                   {formData.state && (
                     <div className={`p-3 rounded-xl text-[10px] font-black text-center uppercase tracking-widest ${shippingCharge === 0 ? 'bg-green-50 text-green-600' : 'bg-[#c5a059]/10 text-[#c5a059]'}`}>
                       {shippingCharge === 0 ? 'Free Shipping Active for your location' : `₹${shippingCharge} Shipping for ${formData.state}`}
@@ -742,6 +765,22 @@ const CheckoutPage = () => {
                         ))}
                       </div>
                     </div>
+                  </div>
+
+                  {/* Expected Delivery */}
+                  <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#fdfbf7] rounded-xl sm:rounded-2xl mb-4 border border-[#064e3b]/10">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[#064e3b]/10 flex items-center justify-center text-[#064e3b] shrink-0">
+                        <Truck size={16} />
+                      </div>
+                      <div>
+                        <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#064e3b] block">Expected Delivery</span>
+                        <p className="text-[10px] text-[#064e3b]/50">Direct to your doorstep</p>
+                      </div>
+                    </div>
+                    <span className="font-black text-xs sm:text-sm text-[#064e3b] bg-white px-3 py-1.5 rounded-lg border border-[#064e3b]/5 shadow-sm">
+                      {expectedDeliveryDateStr}
+                    </span>
                   </div>
 
                   {/* Total Section */}
