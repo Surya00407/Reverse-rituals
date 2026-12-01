@@ -181,6 +181,8 @@ const addOrderItems = async (req, res) => {
     res.status(201).json({
       order: createdOrder,
       razorpayOrder: razorpayOrder,
+      // Public key id, so the checkout always uses the same key that created the order
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
     console.error('ORDER ERROR:', error.name, error.message);
@@ -219,7 +221,8 @@ const createPayLinkForOrder = async (req, res) => {
 
       res.json({
         order,
-        razorpayOrder
+        razorpayOrder,
+        razorpayKeyId: process.env.RAZORPAY_KEY_ID,
       });
     } else {
       res.status(404).json({ message: 'Order not found' });
@@ -453,7 +456,8 @@ const createPaymentForOrder = async (req, res) => {
 
     res.json({
       order,
-      razorpayOrder
+      razorpayOrder,
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
     console.error('Payment creation error - full details:', error);
